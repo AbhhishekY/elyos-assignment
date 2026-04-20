@@ -1,8 +1,8 @@
-# ELYOS Tool-Calling CLI
+# OpenAI Tool-Calling CLI
 
-Small async Python CLI built for the ELYOS assignment. The app uses the OpenAI
-Responses API, streams assistant output in real time, and lets the model call
-two local tools backed by the provided ELYOS interview service.
+Small async Python CLI that uses the OpenAI Responses API, streams assistant
+output in real time, and lets the model call two local tools backed by an
+external weather and research service.
 
 ## What It Does
 
@@ -42,6 +42,8 @@ Then add your OpenAI API key to `.env`:
 
 ```env
 OPENAI_API_KEY=your_api_key_here
+SERVICE_API_KEY=your_service_api_key_here
+SERVICE_BASE_URL=https://your-service.example.com
 ```
 
 ## Run The App
@@ -61,8 +63,9 @@ Use `quit`, `exit`, or `q` to close the CLI.
 
 - `get_weather` calls the `/weather` endpoint
 - `research_topic` calls the `/research` endpoint
-- Both requests send the assignment API key through `x-api-key`
+- Both requests send an API key through `x-api-key`
 - Research requests show a terminal spinner while the tool is running
+- The external service base URL and key are configured through `.env`
 
 ## Implementation Notes
 

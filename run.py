@@ -11,8 +11,8 @@ load_dotenv()
 # Create the OpenAI client once and keep shared configuration at module scope so
 # the rest of the file can reuse it without repeatedly rebuilding values.
 client = AsyncOpenAI(api_key=os.getenv("OPENAI_API_KEY"))
-ELYOS_API_KEY = "elyos2025"
-BASE_URL = "https://elyos-interview-907656039105.europe-west2.run.app"
+SERVICE_API_KEY = os.getenv("SERVICE_API_KEY", "")
+BASE_URL = os.getenv("SERVICE_BASE_URL", "")
 
 # Tool definitions are given to the model so it knows which functions it is
 # allowed to call and what arguments each function expects.
@@ -45,7 +45,10 @@ TOOLS = [
 
 
 async def get_weather(location: str) -> str:
-    """Fetch weather data from the interview API for a given location."""
+    """Fetch weather data from the external service for a given location."""
+    if not SERVICE_API_KEY or not BASE_URL:
+        return "Service API is not configured."
+
     # Retry a few times because the API can throttle requests temporarily.
     for attempt in range(3):
         # Create a short-lived async HTTP client for this request so the call
@@ -54,7 +57,7 @@ async def get_weather(location: str) -> str:
             r = await http.get(
                 f"{BASE_URL}/weather",
                 params={"location": location},
-                headers={"x-api-key": ELYOS_API_KEY},
+                headers={"x-api-key": SERVICE_API_KEY},
             )
 
         # A 404 means the backend could not resolve the location at all. happens when emptry string or some random text is passed on
@@ -82,6 +85,9 @@ async def get_weather(location: str) -> str:
 
 async def research_topic(topic: str) -> str:
     """Fetch a research summary and show a spinner while the request is running."""
+    if not SERVICE_API_KEY or not BASE_URL:
+        return "Service API is not configured."
+
     # The event is used to tell the spinner coroutine when it should stop.
     stop = asyncio.Event()
 
@@ -112,7 +118,7 @@ async def research_topic(topic: str) -> str:
                 r = await http.get(
                     f"{BASE_URL}/research",
                     params={"topic": topic},
-                    headers={"x-api-key": ELYOS_API_KEY},
+                    headers={"x-api-key": SERVICE_API_KEY},
                 )
 
             # Non-200 responses are treated as an unavailable backend.
