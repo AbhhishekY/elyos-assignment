@@ -1,51 +1,73 @@
-# ELYOS Assignment
+# ELYOS Tool-Calling CLI
 
-A small async Python CLI assistant built for the ELYOS interview assignment.
-It uses the OpenAI Responses API, supports streaming output, and can call two
-tools backed by the provided ELYOS interview API:
+Small async Python CLI built for the ELYOS assignment. The app uses the OpenAI
+Responses API, streams assistant output in real time, and lets the model call
+two local tools backed by the provided ELYOS interview service.
 
-- `get_weather` for quick weather lookups
-- `research_topic` for slower research summaries with a terminal spinner
+## What It Does
 
-## Features
+- Streams model responses directly in the terminal
+- Exposes `get_weather` as a fast tool for weather lookups
+- Exposes `research_topic` as a slower tool with a live spinner
+- Retries API calls when the backend reports throttling
+- Handles `Ctrl+C` cleanly while waiting on model or tool work
 
-- Streaming assistant responses in the terminal
-- Tool calling with OpenAI function definitions
-- Async HTTP requests with retry handling for throttled API responses
-- Graceful cancellation with `Ctrl+C`
-- Local environment loading through `.env`
+## Stack
 
-## Requirements
+- Python
+- OpenAI Python SDK
+- `httpx`
+- `python-dotenv`
 
-- Python 3.11+
-- An OpenAI API key exported as `OPENAI_API_KEY`
+## Project Structure
+
+```text
+.
+├── run.py
+├── requirements.txt
+├── .env.example
+└── README.md
+```
 
 ## Setup
 
-1. Create and activate a virtual environment.
-2. Install dependencies:
-
 ```bash
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
+cp .env.example .env
 ```
 
-3. Add your OpenAI API key to a local `.env` file:
+Then add your OpenAI API key to `.env`:
 
 ```env
 OPENAI_API_KEY=your_api_key_here
 ```
 
-## Run
+## Run The App
 
 ```bash
 python run.py
 ```
 
-Type your prompt at the `>` prompt. Use `quit`, `exit`, or `q` to leave the
-app.
+At the prompt, enter a normal request like:
 
-## Notes
+- `What's the weather in Tokyo?`
+- `Research solar energy trends`
 
-- The ELYOS interview API key is currently defined in `run.py`.
-- Weather requests are retried when the backend responds with throttling data.
-- Research requests show a spinner while the tool call is running.
+Use `quit`, `exit`, or `q` to close the CLI.
+
+## Tooling Notes
+
+- `get_weather` calls the `/weather` endpoint
+- `research_topic` calls the `/research` endpoint
+- Both requests send the assignment API key through `x-api-key`
+- Research requests show a terminal spinner while the tool is running
+
+## Implementation Notes
+
+- Environment variables are loaded from `.env`
+- The OpenAI client is initialized once at module scope
+- Tool calls are fed back into the conversation history so the model can
+  continue the response after a tool finishes
+- Cancellation is handled to keep the terminal usable after interruption
